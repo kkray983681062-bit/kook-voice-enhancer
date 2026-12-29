@@ -3,9 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
-#include "chart.h"
-#include "locator.h"
-#include "connection.h"
+#include "../../src/ui/chart.h"
+#include "../../src/client/locator.h"
+#include "../../src/client/connection.h"
 int wmain(int argc,wchar_t **argv) {
     assert(k_retry_delay(10001)==2000&&k_retry_delay(10007)==2000);
     assert(k_retry_delay(ERROR_ACCESS_DENIED)==5000);

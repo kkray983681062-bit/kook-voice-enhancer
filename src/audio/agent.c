@@ -3,9 +3,9 @@
 #include <tlhelp32.h>
 #include <stdint.h>
 #include <string.h>
-#include "protocol.h"
+#include "../protocol.h"
 #include "features.h"
-#include "vendor/minhook/include/MinHook.h"
+#include "../../native/vendor/minhook/include/MinHook.h"
 
 typedef int (__cdecl *CtlFn)(void *,int,intptr_t);
 typedef int (__cdecl *EncodeFn)(void *,const short *,int,unsigned char *,int);

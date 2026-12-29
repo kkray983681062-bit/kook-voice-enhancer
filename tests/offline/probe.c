@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "features.h"
+#include "../../src/audio/features.h"
 int wmain(int argc,wchar_t **argv) {
     if(argc<2)return 2;
     FILE *file=_wfopen(argv[1],L"rb");if(!file)return 3;

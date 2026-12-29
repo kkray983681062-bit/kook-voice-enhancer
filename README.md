@@ -1,66 +1,52 @@
-# KOOK 语音增强
+<p align="center">
+  <img src="docs/images/app-icon.png" width="84" height="84" alt="">
+</p>
 
-Windows 原生单文件工具，提供单声道 **300 kbps**、双声道 **320 kbps** 目标码率、保持目标和最近 30 秒实际编码输出曲线。
+<h1 align="center">克克咪 · KOOK 语音增强</h1>
 
-当前版本 **1.1.3**，EXE **321,024 字节，约 0.321 MB**。运行无需 Python 或 Frida。支持 x64 Windows 和 64 位 KOOK，Intel、AMD CPU 均可使用。这是个人项目，与 KOOK 官方无关联。
+<p align="center">
+  调整 KOOK 上行语音码率，切换单声道或双声道，查看最近 30 秒的实际编码输出。
+</p>
 
-## 下载
+<p align="center">
+  <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Voice-Enhancer.exe"><strong>下载 Windows x64 版</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest">发布页</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">更新日志</a>
+  &nbsp;·&nbsp; <a href="docs/guide.md">使用指南</a>
+  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/issues">问题反馈</a>
+</p>
 
-- [下载增强器 EXE](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Voice-Enhancer.exe)
-- [下载连接诊断 BAT](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Diagnostic.bat)
-- [版本说明和 SHA-256 校验文件](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest)
+> **先看频道上限，再选目标码率。** [KOOK 官方说明](https://help.kook-app.cn/f0fa/c59e)中，Lv2 服务器最多可设置 192 kbps。频道实际设置可能更低。增强器不会自动读取上限，两个预设会直接请求 300 或 320 kbps。
+>
+> [按助力等级选码率](docs/guide.md#怎么选码率) · [调高后别人听不见我](docs/guide.md#调高后别人听不见我)
 
-## 使用
+<p align="center">
+  <img src="docs/images/app-preview.png" width="480" alt="KOOK 语音增强主界面，显示实际编码输出曲线、当前配置和声道设置">
+  <br>
+  <sub>v1.1.3 界面预览 · 使用模拟数据</sub>
+</p>
 
-1. 打开增强器，启动 KOOK 并进入语音频道。底部支持自动查找、手动选择和启动 KOOK。
-2. 点击“单声道 · 300”或“双声道 · 320”，也可以输入 6–320 kbps 后应用。
-3. 若声道数发生变化，按提示离开并重新进入语音频道一次。
-4. 勾选“应用后保持目标”可保持当前连接的设置。重新连接后需要重新应用；关闭工具停止保持。
-5. “恢复本次原值”恢复本工具首次应用前的上层码率和编码器码率，同时关闭保持，不改变声道数。
+## 快速上手
 
-输入框是待应用值。“当前配置”显示目标码率；顶部大数字和曲线显示实际编码输出，含最近 30 秒谷值与峰值。VBR 和静音处理会使实际输出变化，目标 300 不等于持续输出 300。曲线不含网络封包开销，也不代表对端接收码率。工具不录音、不保存音频。
+1. **打开 KOOK 并进入语音频道。** 运行下载的 `KOOK-Voice-Enhancer.exe`，无需安装。
+2. **点「读取当前」记下原值。** 先向管理员确认当前语音频道的音质设置。上限未知时，先保留原码率。
+3. **调整码率并试听。** 在「请求码率」输入不超过频道上限的整数（6–320 kbps），点「应用码率」，再请对方确认声音。选预设切换声道时，按提示重新进入频道。
 
-## 码率修复
+## 常用操作
 
-此前只修改 Opus 目标时，上层 SDK 仍可能按低码率分配输出缓冲区。1080 字节 / 60 ms 对应约 144 kbps，是本次反复出现 143–146 峰值的已验证原因。
-
-现在会在 SDK 分配缓冲区之前同步上下两层码率，保持和恢复也同时处理两层。没有把容量参数扩大到实际分配内存之外，也没有用填充流量修改曲线。桌面版单声道实际输出已超过 260 kbps，用户听感测试正常。
-
-1.1.3 进一步处理 CELT 内部每声道 260 kbps 的目标截断，只在当前选中的发送编码器调用期间生效，使单声道 CELT 内部目标也能到 300。原生代码的独立真实编码器测试：单声道平均 **300.272 kbps**，双声道平均 **320.267 kbps**，未选中的编码器保持原状，恢复验证通过。
-
-VBR、静音处理和丢包保护保持原设置。实际语音输出仍会随内容、静音及网络保护所选编码模式变化；上述平均值是独立合成信号测试，不是持续通话或对端接收保证。用户已在桌面 1.1.3 应用单 300 后确认声音正常。具体对照结果见验证记录。
-
-## 连接问题
-
-| 情况 | 处理 |
+| 想做什么 | 怎么操作 |
 | --- | --- |
-| 10001 | KOOK 未运行，启动后会自动重试。 |
-| 10007，但 KOOK 能正常通话 | 检查“用户设置 → 语音设置 → 高级设置 → 音频子系统”。将“标准”改为“先进”，从托盘彻底退出并重开，再进入频道。本次朋友的连接问题已这样解决。 |
-| 错误 5 | 增强器和 KOOK 使用相同权限运行。 |
-| 10005 | 关闭其他增强器；若仍失败，可能是引擎特征或版本发生变化。 |
-| 10008 | 当前是 32 位音频引擎，需使用 64 位 KOOK。 |
+| 保持当前码率 | 先勾选「应用后保持目标」，再应用码率。重连后需重新应用。 |
+| 查看实际编码输出 | 顶部数字和曲线显示最近 30 秒的实际输出及峰谷值，对方收到的码率可能不同。 |
+| 恢复原码率 | 点「恢复本次原值」，恢复本次连接首次应用前的码率并关闭保持，声道数不变。 |
+| 排查连接问题 | 查看[常见错误和处理方法](docs/guide.md#连不上-kook)，或[下载连接诊断 BAT](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Diagnostic.bat)。 |
 
-诊断 BAT 会把日志写到桌面，不注入、不改内存、不录音、不自动上传日志。日志包含进程、安装位置和模块信息，分享前可自行检查。
+## 兼容与开发
 
-## 更新适配
+支持 x64 Windows 和 64 位 KOOK，Intel、AMD 处理器均可使用。当前版本 [v1.1.3](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3) 是单文件程序，约 0.32 MB。
 
-通过稳定导出、PE 函数边界、指令语义及上下层调用关系识别引擎，动态提取函数位置和关键字段偏移，包括 CELT 码率和声道字段。当前对 0.110.0、0.112.0 两份真实引擎文件验证通过；匹配不唯一、语义变化或已有冲突补丁时拒绝控制。未来更换引擎或 ABI 仍可能需要适配。
+KOOK `0.113.0.3387` 和 `0.113.3.3429` 的音频引擎已通过离线识别检查。这两个版本的实际通话和接收端表现尚未验证。
 
-实现不修改 KOOK 安装文件、服务器档位或账号权限。控制模块只作用于当前语音连接；正常退出撤销控制，父进程异常退出也会触发停止。双声道格式不等于独立左右声场，真实立体声取决于音源。
+[验证记录](docs/VALIDATION.md) · [源码构建与测试](docs/development.md) · [全部版本](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases)
 
-## 从源码构建
-
-安装 [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)，在 PowerShell 中运行：
-
-```powershell
-.\native\build.ps1 -Toolchain 'C:\Tools\llvm-mingw\bin'
-.\native\build\component-test.exe
-```
-
-也可设置 `LLVM_MINGW_BIN` 环境变量，或把工具链加入 PATH。产物为 `native/build/KOOK-Voice-Enhancer.exe`。`native/build/feature-probe.exe <音频引擎 DLL> check` 用于文件特征及拒绝条件验证；`native/build/native-live-test.exe 300 12` 用于真实连接测试，运行前关闭增强器 GUI。
-
-验证范围与局限见 [docs/VALIDATION.md](docs/VALIDATION.md)，变更见 [CHANGELOG.md](CHANGELOG.md)。本仓库只包含原生工具源码、测试、诊断脚本和构建说明；下载文件在 Releases。
-
-## 第三方组件
-
-使用 MinHook v1.3.4 和其 HDE 组件，许可文件随源码及 EXE 一起提供，见 [第三方说明](THIRD_PARTY_NOTICES.md)。EXE 标题栏系统菜单中可以查看“开源许可”。
+本工具通过本机 KOOK 进程调整当前连接，不修改安装文件，不录音或保存音频。个人项目，与 KOOK 官方无关联。

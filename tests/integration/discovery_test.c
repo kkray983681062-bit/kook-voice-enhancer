@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "host.h"
+#include "../../src/client/host.h"
 int main(int argc,char **argv) {
     DWORD expected=argc>1?(DWORD)strtoul(argv[1],NULL,10):0;
     KHost host={0};int found=kh_find_target(&host);

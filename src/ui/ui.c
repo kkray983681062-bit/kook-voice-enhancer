@@ -6,10 +6,10 @@
 #include <wchar.h>
 #include <commdlg.h>
 #include <math.h>
-#include "host.h"
-#include "locator.h"
+#include "../client/host.h"
+#include "../client/locator.h"
 #include "chart.h"
-#include "connection.h"
+#include "../client/connection.h"
 
 enum { ID_MONO=101,ID_STEREO,ID_APPLY,ID_RESTORE,ID_READ,ID_KEEP,ID_TARGET,ID_FIND,ID_CHOOSE,ID_START,ID_LICENSE=0x1e10 };
 enum { WM_CONNECTED=WM_APP+1,WM_CLOSED,WM_LOCATED };

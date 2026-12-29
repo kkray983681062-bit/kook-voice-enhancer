@@ -1,6 +1,6 @@
 /* Isolated real-codec test. The caller supplies verified fixture constructor
    and destructor RVAs; they are not used by the shipping feature finder. */
-#include "agent.c"
+#include "../../src/audio/agent.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>

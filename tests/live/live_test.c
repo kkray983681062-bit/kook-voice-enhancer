@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "host.h"
+#include "../../src/client/host.h"
 int main(int argc,char **argv) {
     int kbps=argc>1?atoi(argv[1]):0,seconds=argc>2?atoi(argv[2]):12;
     KHost host;if(!kh_connect(&host)){printf("connect_error=%lu\n",host.error);return 1;}

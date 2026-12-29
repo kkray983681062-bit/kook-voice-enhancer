@@ -2,7 +2,7 @@
 #include "features.h"
 #include <stdlib.h>
 #include <string.h>
-#include "vendor/minhook/src/hde/hde64.h"
+#include "../../native/vendor/minhook/src/hde/hde64.h"
 
 static int span(size_t size, size_t at, size_t count) {
     return at <= size && count <= size - at;
