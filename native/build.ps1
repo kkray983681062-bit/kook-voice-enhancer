@@ -19,7 +19,7 @@ try {
     if ($LASTEXITCODE) { throw 'Agent compilation failed.' }
     & $windres app.rc -O coff -o build/app-resource.o
     if ($LASTEXITCODE) { throw 'Resource compilation failed.' }
-    & $clang @flags -municode -mwindows ../src/ui/ui.c ../src/client/host.c ../src/client/locator.c ../src/ui/chart.c build/app-resource.o -lgdi32 -luser32 -lcomdlg32 -ladvapi32 -lshell32 -lole32 -luuid -o build/KOOK-Voice-Enhancer.exe
+    & $clang @flags -municode -mwindows ../src/ui/ui.c ../src/ui/boost_panel.c ../src/ui/boost_reader.c ../src/client/host.c ../src/client/locator.c ../src/ui/chart.c build/app-resource.o -lgdi32 -luser32 -lcomdlg32 -ladvapi32 -lshell32 -lole32 -loleaut32 -luuid -o build/KOOK-Voice-Enhancer.exe
     if ($LASTEXITCODE) { throw 'GUI compilation failed.' }
     & $clang @flags ../tests/live/live_test.c ../src/client/host.c build/app-resource.o -o build/native-live-test.exe
     if ($LASTEXITCODE) { throw 'Live probe compilation failed.' }
@@ -29,5 +29,7 @@ try {
     if ($LASTEXITCODE) { throw 'Component probe compilation failed.' }
     & $clang @flags -municode -D_WIN32_WINNT=0x0601 ../tests/offline/celt_test.c ../src/audio/features.c @hook -o build/celt-test.exe
     if ($LASTEXITCODE) { throw 'Isolated CELT test compilation failed.' }
+    & $clang @flags ../tests/offline/limit_test.c -o build/limit-test.exe
+    if ($LASTEXITCODE) { throw 'Bitrate limit tests compilation failed.' }
     Get-Item build/KOOK-Voice-Enhancer.exe | Select-Object Name,Length
 } finally { Pop-Location }

@@ -9,43 +9,49 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Voice-Enhancer.exe"><strong>下载 Windows x64 版</strong></a>
-  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest">发布页</a>
+  <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/KOOK-Voice-Enhancer.exe"><strong>下载 v1.1.4 试用版 · Windows x64</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.4">试用版发布页</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">更新日志</a>
   &nbsp;·&nbsp; <a href="docs/guide.md">使用指南</a>
   &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/issues">问题反馈</a>
 </p>
 
-> **先看频道上限，再选目标码率。** [KOOK 官方说明](https://help.kook-app.cn/f0fa/c59e)中，Lv2 服务器最多可设置 192 kbps。频道实际设置可能更低。增强器不会自动读取上限，两个预设会直接请求 300 或 320 kbps。
+<p align="center">
+  <a href="https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.3/KOOK-Voice-Enhancer.exe">下载稳定版 v1.1.3</a>
+</p>
+
+> **先核对语音所在的服务器。** v1.1.4 自动识别 KOOK 界面当前选中的服务器助力等级，所选服务器可能和你正在通话的服务器不同。最小化后会尝试后台读取，读不到、读数失效或等级冲突时可点「重检」或手选等级。
 >
-> [按助力等级选码率](docs/guide.md#怎么选码率) · [调高后别人听不见我](docs/guide.md#调高后别人听不见我)
+> 频道上限可手填，增强器取它与[官方音质上限](https://help.kook-app.cn/f0fa/c59e)中的较低值作参考。应用前会复核自动读数，超出参考值或没有参考值时由你决定是否继续。对方能否听见仍需通话确认。
 
 <p align="center">
-  <img src="docs/images/app-preview.png" width="480" alt="KOOK 语音增强主界面，显示实际编码输出曲线、当前配置和声道设置">
+  <img src="docs/images/app-preview.png" width="480" alt="模拟选中 Lv2 服务器，请求 300 kbps 时提示高于 192 kbps 参考值">
   <br>
-  <sub>v1.1.3 界面预览 · 使用模拟数据</sub>
+  <sub>v1.1.4 试用版 · 模拟数据演示请求码率高于参考值时的提示</sub>
 </p>
 
 ## 快速上手
 
-1. **打开 KOOK 并进入语音频道。** 运行下载的 `KOOK-Voice-Enhancer.exe`，无需安装。
-2. **点「读取当前」记下原值。** 先向管理员确认当前语音频道的音质设置。上限未知时，先保留原码率。
-3. **调整码率并试听。** 在「请求码率」输入不超过频道上限的整数（6–320 kbps），点「应用码率」，再请对方确认声音。选预设切换声道时，按提示重新进入频道。
+1. **先试原设置。** 进入 KOOK 语音频道，选中该频道所在的服务器。运行 `KOOK-Voice-Enhancer.exe`，点「读取当前」记下原值。
+2. **核对「服务器助力」。** 确认频道实际设置后可填入「频道上限（选填）」。不清楚时留空，先保留原码率。
+3. **调整并试听。** 按[码率选择指南](docs/guide.md#怎么选码率)输入 6–320 kbps 的整数，点「应用码率」，请同伴确认声音。用预设切换声道时，按提示重新进入频道。
+
+[调高后别人听不见我](docs/guide.md#调高后别人听不见我) · [试用与反馈](docs/guide.md#试用与反馈)
 
 ## 常用操作
 
 | 想做什么 | 怎么操作 |
 | --- | --- |
 | 保持当前码率 | 先勾选「应用后保持目标」，再应用码率。重连后需重新应用。 |
-| 查看实际编码输出 | 顶部数字和曲线显示最近 30 秒的实际输出及峰谷值，对方收到的码率可能不同。 |
+| 查看本机编码码率 | 顶部数字显示本机输出，曲线和峰谷值覆盖最近 30 秒。对方收到的码率可能不同。 |
 | 恢复原码率 | 点「恢复本次原值」，恢复本次连接首次应用前的码率并关闭保持，声道数不变。 |
-| 排查连接问题 | 查看[常见错误和处理方法](docs/guide.md#连不上-kook)，或[下载连接诊断 BAT](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest/download/KOOK-Diagnostic.bat)。 |
+| 排查连接问题 | 查看[常见错误和处理方法](docs/guide.md#连不上-kook)，或[下载连接诊断 BAT](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/KOOK-Diagnostic.bat)。 |
 
 ## 兼容与开发
 
-支持 x64 Windows 和 64 位 KOOK，Intel、AMD 处理器均可使用。当前版本 [v1.1.3](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3) 是单文件程序，约 0.32 MB。
+需要 x64 Windows 和 64 位 KOOK。**v1.1.4 是 GitHub 发布标签**（2026-12-29）。试用版原样提供单文件 EXE（343,552 字节），无需安装。Windows 文件属性仍显示 `1.1.3`，请用 [SHA-256 校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt) 识别试用版。
 
-KOOK `0.113.0.3387` 和 `0.113.3.3429` 的音频引擎已通过离线识别检查。这两个版本的实际通话和接收端表现尚未验证。
+KOOK `0.114.4.3490` 前台选中 Lv0 服务器时，5 次识别均正确。其他等级、最小化和托盘仅做离线模拟。`0.113.3` 和 `0.114.4` 的音频组件仅做离线适配检查，尚未验证对端收听效果。
 
 [验证记录](docs/VALIDATION.md) · [源码构建与测试](docs/development.md) · [全部版本](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases)
 

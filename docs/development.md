@@ -11,9 +11,10 @@
 ```powershell
 .\native\build.ps1
 .\native\build\component-test.exe
+.\native\build\limit-test.exe
 ```
 
-第一条命令生成 `native/build/KOOK-Voice-Enhancer.exe` 和测试程序。第二条命令检查重连和曲线计算，无需运行 KOOK。也可在第一条命令后加 `-Toolchain`，指定 LLVM-MinGW 的 `bin` 目录。
+第一条命令生成 `native/build/KOOK-Voice-Enhancer.exe` 和测试程序。可加 `-Toolchain` 指定 LLVM-MinGW 的 `bin` 目录。后两条命令分别检查重连与曲线计算、助力等级与码率提示，无需运行 KOOK。
 
 ## 目录与文件
 
@@ -22,6 +23,9 @@
 | 路径 | 用途 |
 | --- | --- |
 | [`src/ui/ui.c`](../src/ui/ui.c) | Windows 主界面和用户操作 |
+| [`src/ui/boost_reader.c`](../src/ui/boost_reader.c) | 通过 Windows UI Automation 读取 KOOK 当前选中服务器的助力等级 |
+| [`src/ui/boost_panel.c`](../src/ui/boost_panel.c)、[`src/ui/boost_panel.h`](../src/ui/boost_panel.h) | 自动检测、手选等级、频道上限和应用前复核 |
+| [`src/ui/limit.h`](../src/ui/limit.h) | 等级解析、官方音质上限、参考值和确认条件 |
 | [`src/ui/chart.c`](../src/ui/chart.c)、[`src/ui/chart.h`](../src/ui/chart.h) | 实际编码输出曲线和峰谷值显示 |
 | [`src/client/host.c`](../src/client/host.c)、[`src/client/host.h`](../src/client/host.h) | 客户端连接和控制模块管理 |
 | [`src/client/locator.c`](../src/client/locator.c)、[`src/client/locator.h`](../src/client/locator.h) | KOOK 自动定位和路径查找 |
@@ -48,6 +52,7 @@
 | --- | --- |
 | [`tests/offline/probe.c`](../tests/offline/probe.c) | 对引擎文件进行离线识别检查 |
 | [`tests/offline/component_test.c`](../tests/offline/component_test.c) | 离线组件测试 |
+| [`tests/offline/limit_test.c`](../tests/offline/limit_test.c) | 助力等级与码率参考值测试 |
 | [`tests/offline/celt_test.c`](../tests/offline/celt_test.c) | CELT 编码目标、实际输出和恢复验证 |
 | [`tests/integration/discovery_test.c`](../tests/integration/discovery_test.c) | 语音进程发现测试 |
 | [`tests/integration/retry_ui_backend.c`](../tests/integration/retry_ui_backend.c) | 界面连接重试测试后端 |
@@ -58,13 +63,16 @@
 ## 测试范围
 
 - `component-test.exe` 默认检查自动重试、并发连接保护和 30 秒曲线。额外传入 KOOK 的启动程序路径时，也检查路径识别。
+- `limit-test.exe` 检查等级文本解析、Lv0–Lv6 映射、手填值取低和提示条件。此测试不读取真实 KOOK 窗口。
 - `feature-probe.exe` 在引擎文件的内存副本上做兼容性检查。文件识别通过不代表已经在语音频道成功发送。
 - `celt-test.exe` 需要真实引擎文件，在隔离进程里验证编码效果。它不属于上面的基础组件测试。
 - **实机测试有副作用。** [实机用例](../tests/live/live_test.c)可能改变正在进行的通话。日常编译和离线测试无需运行它。
 
-## 能否自动推荐码率
+## 助力等级与频道设置
 
-v1.1.3 只显示本机音频状态，未接入 KOOK 账号授权。以下说明公开接口的能力边界，方便维护时区分不同来源的数据。
+v1.1.4 试用版通过本机窗口读取 KOOK 界面当前所选服务器的等级。最小化时尝试后台读取，自动读数过期或冲突时不沿用旧等级。应用前复核自动读数，与手填频道上限取低。仅凭界面无法确认实际加入的语音频道及其精确设置。
+
+增强器未接入 KOOK 账号授权。下表列出公开接口可提供的信息，供开发时参考。
 
 | 需要的信息 | 官方接口公开的范围 |
 | --- | --- |
@@ -72,4 +80,4 @@ v1.1.3 只显示本机音频状态，未接入 KOOK 账号授权。以下说明�
 | 当前语音频道 | [频道用户接口](https://developer.kookapp.cn/doc/http/channel-user)按服务器 ID 和用户 ID 查询。普通用户 OAuth2 的公开权限表未列出此查询。 |
 | 频道实设码率 | [频道详情](https://developer.kookapp.cn/doc/http/channel)把 `voice_quality` 列为流畅、正常和高质量三个档位，未提供这些档位与精确 kbps 的对应关系。 |
 
-只知道等级时，可以提示该服务器允许的最高值。无法确认当前频道设置时，应保留原码率。程序显示的目标、曲线峰值以及独立编码器的测试结果，都不能用来推断服务器允许的码率。
+只知道等级时，界面显示[官方音质上限](guide.md#怎么选码率)。只有有效手填值时使用该值。请求超过参考值或两项均未知时，程序会先询问是否继续。本机编码曲线和独立编码器测试无法验证服务器转发或对端收听情况。

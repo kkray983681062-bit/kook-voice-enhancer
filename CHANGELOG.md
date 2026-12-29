@@ -1,14 +1,19 @@
 # 更新日志
 
-[返回首页](README.md) · [下载最新版](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/latest) · [验证记录](docs/VALIDATION.md)
+[返回首页](README.md) · [下载 v1.1.4 试用版](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/KOOK-Voice-Enhancer.exe) · [验证记录](docs/VALIDATION.md)
 
-## 仓库维护 · 2026-12-29
+## [v1.1.4](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.4) · 试用版 · 服务器助力与码率提示
 
-本次只整理仓库和说明。**v1.1.3 下载包保持不变，已有用户无需重新下载。**
+2026-12-29 · [试用与反馈](docs/guide.md#试用与反馈) · [稳定版 v1.1.3](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3)
 
-- 整理公开源码和测试目录。程序源码移至 `src/`，测试代码移至 `tests/`，构建脚本和诊断工具仍在 `native/`。
-- 补充[码率选择指南](docs/guide.md#怎么选码率)，说明服务器助力等级、频道码率设置，以及调高码率后对方听不见时的恢复步骤。当前程序仍需手动选择码率。
-- 对 KOOK `0.113.0.3387` 和 `0.113.3.3429` 的引擎文件完成离线识别和异常样本拒绝检查。自动定位和离线组件测试均通过，尚未实测这两个版本的语音通话及接收端表现。
+- 新增「服务器助力」。自动识别 KOOK 界面当前选中的服务器等级，最小化时尝试后台读取。选中的服务器可能与语音所在的服务器不同。未识别、读数失效或等级冲突时会提示，可重检或手选 Lv0–Lv6。
+- 新增「频道上限（选填）」。等级对应的官方音质上限与手填值取低，只有一项时采用该项。当前配置或请求码率超出参考值时会提示。
+- 应用自定义码率或预设前复核自动读数。请求超出参考值或暂无参考值时，可取消或继续。顶部改为「本机编码码率」，对方能否听见需另行确认。
+- KOOK `0.114.4.3490` 前台选中 Lv0 服务器时识别正确 5/5。其他等级、最小化和托盘仅做离线模拟。`0.113.3` 和 `0.114.4` 的音频组件仅做离线适配检查，未做对端收听测试。
+
+**下载说明**　v1.1.4 是 GitHub 发布标签。EXE 原样提供（343,552 字节），Windows 文件属性仍显示 `1.1.3`，请用 [SHA-256](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt) 识别。v1.1.3 稳定版下载包保持不变。
+
+本版一并收录此前的仓库整理。源码和测试分别移至 `src/`、`tests/`，构建与诊断仍在 `native/`。补充[码率选择与恢复指南](docs/guide.md#怎么选码率)，保留基于 v1.1.3 的 KOOK `0.113.0.3387`、`0.113.3.3429` [离线识别与异常样本检查记录](docs/VALIDATION.md)。
 
 ## [v1.1.3](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3) · 单声道 CELT 300 修复
 

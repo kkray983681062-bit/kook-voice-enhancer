@@ -9,12 +9,14 @@
 #include "../client/host.h"
 #include "../client/locator.h"
 #include "chart.h"
+#include "boost_panel.h"
 #include "../client/connection.h"
 
 enum { ID_MONO=101,ID_STEREO,ID_APPLY,ID_RESTORE,ID_READ,ID_KEEP,ID_TARGET,ID_FIND,ID_CHOOSE,ID_START,ID_LICENSE=0x1e10 };
 enum { WM_CONNECTED=WM_APP+1,WM_CLOSED,WM_LOCATED };
 static const wchar_t window_class[]=L"KookVoiceEnhancerNativeWindow";
 static const COLORREF bg=RGB(21,25,31),card=RGB(32,39,49),fg=RGB(237,242,247),muted=RGB(165,175,189),accent=RGB(136,215,189);
+static int configured_rate;
 static HWND window,mono,stereo,apply,restore,read_button,keep_button,target_edit;
 static HWND find_button,choose_button,start_button;
 static HFONT normal_font,title_font,value_font,small_font;
@@ -39,7 +41,7 @@ static const wchar_t *connection_error(DWORD error) {
     case 10001:return L"KOOK 尚未启动，正在自动等待；可点击下方「启动 KOOK」。";
     case 10002:return L"检测到多个语音进程，请保留一个 KOOK 后重新读取。";
     case 10005:return L"当前引擎特征无法唯一确认，或已有其他增强器在运行。请先关闭其他增强器。";
-    case 10007:return L"KOOK 已运行，正在等待语音引擎；请进入语音频道，将自动重试连接。";
+    case 10007:return L"请进语音频道。仍未连接请检查音频子系统，可将标准改为先进后重启 KOOK。";
     case 10008:return L"检测到 32 位 KOOK 音频引擎。此增强器支持 64 位 KOOK，请使用 64 位客户端。";
     case 10004:return L"临时控制模块未能载入 KOOK，请检查两者权限是否一致。";
     case 5:return L"KOOK 进程访问受限。请让两者权限一致；若 KOOK 以管理员运行，增强器也需同级权限。";
@@ -94,6 +96,17 @@ static void begin_connect(void) {
 }
 static void send_command(int command,int arg) {
     if(!host.shared||closing)return;
+    if(command==K_CMD_APPLY||command==K_CMD_PROFILE) {
+        const int rate=command==K_CMD_PROFILE?(arg==1?300:320):arg;
+        const DWORD pid=host.pid;
+        const LONG generation=host.shared->generation;
+        if(!kb_confirm(rate))return;
+        if(closing||!host.shared||host.pid!=pid||generation!=host.shared->generation||
+           WaitForSingleObject(host.process,0)!=WAIT_TIMEOUT) {
+            set_status(L"连接已变化，请重新读取配置。");
+            return;
+        }
+    }
     last_sequence=kh_command(&host,command,arg,keep_checked);
     if(command==K_CMD_PROFILE){wait_started=GetTickCount64();SetWindowTextW(target_edit,arg==1?L"300":L"320");}
     set_status(command==K_CMD_PROFILE?L"正在准备预设…":L"正在应用并回读实际值…");
@@ -101,6 +114,7 @@ static void send_command(int command,int arg) {
 static void refresh(void) {
     if(closing)return;
     int ready=0,pending=0,connected=host.shared!=NULL;
+    configured_rate=0;
     if(connected && WaitForSingleObject(host.process,0)==WAIT_OBJECT_0) {
         kh_close(&host);connected=0;last_sequence=0;last_generation=0;
         wcscpy_s(value_text,64,L"— kbps");wcscpy_s(detail_text,128,L"KOOK 已退出");
@@ -110,6 +124,7 @@ static void refresh(void) {
     if(connected) {
         KShared *s=host.shared;ready=s->status==K_READY;pending=s->pending_channels!=0;
         if(s->generation!=last_generation) {last_generation=s->generation;if(!pending)last_sequence=0;}
+        if(ready&&s->channels)configured_rate=(int)(s->bitrate/1000);
         if(ready||pending) {
             if(s->channels)swprintf_s(detail_text,128,L"当前配置：%ld kHz  ·  %ls  ·  %ld kbps",s->sample_rate/1000,s->channels==1?L"单声道":L"双声道",s->bitrate/1000);
         }else {wcscpy_s(value_text,64,L"— kbps");wcscpy_s(detail_text,128,L"等待正在编码的语音流");}
@@ -127,7 +142,7 @@ static void refresh(void) {
         } else if(s->error && s->acknowledged==last_sequence) {
             set_status(s->error==5?L"还没有本次连接的原值。首次应用时会自动保存。":L"设置没有通过实际回读验证，请重新读取后再试。");
         } else if(ready && (!last_sequence||s->applied==last_sequence)) {
-            if(s->holding)swprintf_s(status_text,256,L"已生效：当前连接保持 %ld kbps。",s->bitrate/1000);
+            if(s->holding)swprintf_s(status_text,256,L"本机保持 %ld kbps，仅当前语音连接有效。",s->bitrate/1000);
             else wcscpy_s(status_text,256,L"当前配置已读取，保持已关闭。可选择预设或应用码率。");
         }
     }
@@ -154,7 +169,7 @@ static void chart_tick(void) {
     InvalidateRect(window,NULL,FALSE);
 }
 static void paint_chart(HDC dc) {
-    const int left=26,right=534,top=180,bottom=311;RECT r={px(left),px(top),px(right),px(bottom)};FillRect(dc,&r,card_brush);
+    const int left=26,right=534,top=180,bottom=271;RECT r={px(left),px(top),px(right),px(bottom)};FillRect(dc,&r,card_brush);
     HPEN grid=CreatePen(PS_DOT,1,RGB(59,69,82));HGDIOBJ old=SelectObject(dc,grid);
     for(int i=1;i<6;i++){int x=px(left+(right-left)*i/6);MoveToEx(dc,x,px(top),NULL);LineTo(dc,x,px(bottom));}
     for(int i=1;i<4;i++){int y=px(top+(bottom-top)*i/4);MoveToEx(dc,px(left),y,NULL);LineTo(dc,px(right),y);}
@@ -210,14 +225,21 @@ static LRESULT CALLBACK window_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     switch(msg) {
     case WM_CREATE:
         window=w;
-        mono=button(ID_MONO,L"单声道 · 300",26,353,245,39);
-        stereo=button(ID_STEREO,L"双声道 · 320",289,353,245,39);
-        target_edit=CreateWindowExW(0,L"EDIT",L"300",WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_NUMBER|ES_CENTER|WS_BORDER,px(130),px(414),px(90),px(33),w,(HMENU)(INT_PTR)ID_TARGET,NULL,NULL);
+        HWND level=button(ID_BOOST,L"自动检测中",26,327,146,32);
+        HWND channel=CreateWindowExW(0,L"EDIT",L"",WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_NUMBER|ES_CENTER|WS_BORDER,
+            px(190),px(327),px(80),px(32),w,(HMENU)(INT_PTR)ID_CHANNEL_CAP,NULL,NULL);
+        SendMessageW(channel,WM_SETFONT,(WPARAM)normal_font,TRUE);
+        SendMessageW(channel,EM_SETLIMITTEXT,3,0);
+        button(ID_SCAN_BOOST,L"重检",449,327,85,32);
+        kb_start(w,level,channel);
+        mono=button(ID_MONO,L"单声道 · 300",26,396,245,39);
+        stereo=button(ID_STEREO,L"双声道 · 320",289,396,245,39);
+        target_edit=CreateWindowExW(0,L"EDIT",L"300",WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_NUMBER|ES_CENTER|WS_BORDER,px(130),px(451),px(90),px(33),w,(HMENU)(INT_PTR)ID_TARGET,NULL,NULL);
         SendMessageW(target_edit,WM_SETFONT,(WPARAM)title_font,TRUE);SendMessageW(target_edit,EM_SETLIMITTEXT,3,0);
-        keep_button=button(ID_KEEP,L"应用后保持目标（仅当前语音连接）",26,463,508,32);
-        apply=button(ID_APPLY,L"应用码率",26,511,150,40);
-        restore=button(ID_RESTORE,L"恢复本次原值",192,511,169,40);
-        read_button=button(ID_READ,L"读取当前",377,511,157,40);
+        keep_button=button(ID_KEEP,L"应用后保持目标（仅当前语音连接）",26,493,508,32);
+        apply=button(ID_APPLY,L"应用码率",26,538,150,40);
+        restore=button(ID_RESTORE,L"恢复本次原值",192,538,169,40);
+        read_button=button(ID_READ,L"读取当前",377,538,157,40);
         find_button=button(ID_FIND,L"自动查找",26,669,150,35);
         choose_button=button(ID_CHOOSE,L"选择 KOOK",192,669,169,35);
         start_button=button(ID_START,L"启动 KOOK",377,669,157,35);
@@ -238,11 +260,22 @@ static LRESULT CALLBACK window_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         else wcscpy_s(location_text,K_PATH_CAP+32,result&&result->code==K_PATH_MULTIPLE?L"KOOK：找到多个位置，请手动选择":L"KOOK：自动查找未找到唯一位置，请手动选择");
         if(result)HeapFree(GetProcessHeap(),0,result);if(closing){begin_close();return 0;}refresh();return 0;
     }
-    case WM_TIMER:if(wp==2)chart_tick();else refresh();return 0;
+    case WM_TIMER:
+        if(!closing) {
+            if(wp==2)chart_tick();
+            else {kb_poll();refresh();}
+        }
+        return 0;
     case WM_SYSCOMMAND:if(wp==ID_LICENSE){show_license();return 0;}break;
     case WM_COMMAND:
+        if(HIWORD(wp)==EN_CHANGE&&(LOWORD(wp)==ID_TARGET||LOWORD(wp)==ID_CHANNEL_CAP)) {
+            InvalidateRect(w,NULL,FALSE);
+            return 0;
+        }
         if(HIWORD(wp)!=BN_CLICKED)return 0;
         switch(LOWORD(wp)) {
+        case ID_BOOST:kb_pick();break;
+        case ID_SCAN_BOOST:kb_reset();break;
         case ID_MONO:send_command(K_CMD_PROFILE,1);break;
         case ID_STEREO:send_command(K_CMD_PROFILE,2);break;
         case ID_APPLY: {
@@ -279,24 +312,27 @@ static LRESULT CALLBACK window_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         PAINTSTRUCT paint;HDC screen=BeginPaint(w,&paint);RECT client;GetClientRect(w,&client);
         HDC dc=CreateCompatibleDC(screen);HBITMAP bitmap=CreateCompatibleBitmap(screen,client.right,client.bottom);HGDIOBJ old=SelectObject(dc,bitmap);FillRect(dc,&client,bg_brush);
         label(dc,L"KOOK 语音增强",26,15,508,37,title_font,fg,DT_LEFT|DT_SINGLELINE);
-        label(dc,L"实时音频码率",26,57,508,22,normal_font,muted,DT_LEFT|DT_SINGLELINE);
+        label(dc,L"本机编码码率",26,57,508,22,normal_font,muted,DT_LEFT|DT_SINGLELINE);
         label(dc,value_text,24,80,510,55,value_font,accent,DT_LEFT|DT_SINGLELINE);
         label(dc,detail_text,26,139,508,25,normal_font,fg,DT_LEFT|DT_SINGLELINE);
         label(dc,L"最近 30 秒 · 音频编码输出",26,163,270,20,small_font,muted,DT_LEFT|DT_SINGLELINE);
         wchar_t extrema[96];int any=0;for(int i=0;i<K_CHART_POINTS;i++)any|=chart.valid[i];
         if(any)swprintf_s(extrema,96,L"谷值 %.2f  ·  峰值 %.2f",chart.low,chart.high);else wcscpy_s(extrema,96,L"谷值 —  ·  峰值 —");
         label(dc,extrema,290,163,244,20,small_font,muted,DT_RIGHT|DT_SINGLELINE);paint_chart(dc);
-        label(dc,L"30 秒前",26,318,200,22,small_font,muted,DT_LEFT|DT_SINGLELINE);
-        label(dc,L"现在",334,318,200,22,small_font,muted,DT_RIGHT|DT_SINGLELINE);
-        label(dc,L"请求码率",26,420,100,30,normal_font,fg,DT_LEFT|DT_SINGLELINE);
-        label(dc,L"kbps  ·  6–320",235,420,290,30,normal_font,muted,DT_LEFT|DT_SINGLELINE);
-        label(dc,status_text,26,571,508,57,normal_font,accent,DT_LEFT|DT_WORDBREAK);
+        label(dc,L"30 秒前",26,276,200,22,small_font,muted,DT_LEFT|DT_SINGLELINE);
+        label(dc,L"现在",334,276,200,22,small_font,muted,DT_RIGHT|DT_SINGLELINE);
+        wchar_t requested[16]={0};
+        GetWindowTextW(target_edit,requested,16);
+        kb_draw(dc,dpi,small_font,normal_font,_wtoi(requested),configured_rate);
+        label(dc,L"请求码率",26,457,100,30,normal_font,fg,DT_LEFT|DT_SINGLELINE);
+        label(dc,L"kbps  ·  6–320",235,457,290,30,normal_font,muted,DT_LEFT|DT_SINGLELINE);
+        label(dc,status_text,26,590,508,46,normal_font,accent,DT_LEFT|DT_WORDBREAK);
         label(dc,location_text,26,638,508,25,small_font,muted,DT_LEFT|DT_SINGLELINE|DT_PATH_ELLIPSIS|DT_NOPREFIX);
-        label(dc,L"曲线仅保留 30 秒，不含网络开销；关闭工具后停止保持。",26,718,508,22,small_font,muted,DT_LEFT|DT_SINGLELINE);
+        label(dc,L"曲线仅保留 30 秒，不含网络开销。请对方确认能否听到。关闭工具后停止保持。",26,718,508,22,small_font,muted,DT_LEFT|DT_SINGLELINE);
         BitBlt(screen,0,0,client.right,client.bottom,dc,0,0,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(w,&paint);return 0;
     }
     case WM_CLOSE:if(!closing)begin_close();return 0;
-    case WM_DESTROY:KillTimer(w,1);KillTimer(w,2);PostQuitMessage(0);return 0;
+    case WM_DESTROY:kb_stop();KillTimer(w,1);KillTimer(w,2);PostQuitMessage(0);return 0;
     }
     return DefWindowProcW(w,msg,wp,lp);
 }
