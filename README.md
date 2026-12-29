@@ -49,7 +49,7 @@
 
 ## 兼容与开发
 
-需要 x64 Windows 和 64 位 KOOK。**v1.1.4 是 GitHub 发布标签**（2026-12-29）。试用版原样提供单文件 EXE（343,552 字节），无需安装。Windows 文件属性仍显示 `1.1.3`，请用 [SHA-256 校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt) 识别试用版。
+需要 x64 Windows 和 64 位 KOOK。v1.1.4 试用版（2026-12-29）为单文件 EXE（343,552 字节），无需安装。Windows 属性中的「文件版本」和「产品版本」均为 `1.1.4`。下载后可用 [SHA-256 校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt) 核对文件。
 
 KOOK `0.114.4.3490` 前台选中 Lv0 服务器时，5 次识别均正确。其他等级、最小化和托盘仅做离线模拟。`0.113.3` 和 `0.114.4` 的音频组件仅做离线适配检查，尚未验证对端收听效果。
 

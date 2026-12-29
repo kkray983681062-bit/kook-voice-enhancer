@@ -47,7 +47,7 @@
 
 需要 x64 Windows 和 64 位 KOOK，支持 Intel、AMD 处理器。
 
-v1.1.4 是 GitHub 发布标签，试用版保留原 EXE，Windows 文件属性仍显示 `1.1.3`。在下载目录用 PowerShell 运行 `Get-FileHash .\KOOK-Voice-Enhancer.exe -Algorithm SHA256`，将结果与[试用版校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt)中 EXE 的 SHA-256 比对，字母大小写可忽略。
+v1.1.4 试用版 EXE 为 343,552 字节。右键打开「属性 → 详细信息」，「文件版本」和「产品版本」均为 `1.1.4`。在下载目录用 PowerShell 运行 `Get-FileHash .\KOOK-Voice-Enhancer.exe -Algorithm SHA256`，将结果与[试用版校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt)中 EXE 的 SHA-256 比对，字母大小写可忽略。
 
 1. [下载 KOOK-Voice-Enhancer.exe](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/KOOK-Voice-Enhancer.exe)，核对文件后直接运行，无需安装。
 2. 启动 KOOK，进入语音频道。增强器底部支持自动查找、手动选择安装路径和启动 KOOK。

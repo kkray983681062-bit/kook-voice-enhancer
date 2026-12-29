@@ -4,11 +4,13 @@
 
 ## 2026-12-29 · [v1.1.4 试用版](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.4)
 
-Windows x64。v1.1.4 是 GitHub 发布标签，下载包保留原 EXE（343,552 字节），Windows 文件版本仍为 `1.1.3`。试用版 EXE 的 SHA-256 如下。
+Windows x64。v1.1.4 试用版 EXE 为 343,552 字节，文件版本和产品版本均为 `1.1.4`，两项数值版本均为 `1.1.4.0`。修订后 EXE 的 SHA-256 如下。
 
 ```text
-c29ab510ec2cb63898bb05c10d1bc7a012a7d3ce95ed204a7966c1d564a2fcaf
+2a1cf9fa1e66ef19924ce7f5a8af45760c9540e5d4e55c5afa5b76e799510b63
 ```
+
+本次仅更新版本资源及相关长度字段。与原试用版逐字节比对，代码段、内嵌 DLL、图标和许可文本均一致。离线复测 `limit-test` 和 `component-test` 通过。下表保留原试用版的验证结果，本次未重复实机或音频测试。
 
 | 验证对象 | 条件与结果 |
 | --- | --- |
