@@ -13,6 +13,8 @@
 
 **版本修订**　同一 v1.1.4 试用版仅更新 EXE 的版本资源，Windows 文件版本和产品版本均为 `1.1.4`。文件仍为 343,552 字节，[SHA-256 校验值](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt) 已更新。功能、界面和 v1.1.3 稳定版下载包均未改变。
 
+重建修正版请用[对应源码 `0ca22a5`](https://github.com/kkray983681062-bit/kook-voice-enhancer/tree/0ca22a5423f6d3af27e72f72888e473964f42b6a)。`v1.1.4` 标签和 GitHub 自动生成的源码压缩包仍对应首次试用包。两次试用包与稳定版的区别见[发布包与源码](docs/VALIDATION.md#发布包与源码)。
+
 本版一并收录此前的仓库整理。源码和测试分别移至 `src/`、`tests/`，构建与诊断仍在 `native/`。补充[码率选择与恢复指南](docs/guide.md#怎么选码率)，保留基于 v1.1.3 的 KOOK `0.113.0.3387`、`0.113.3.3429` [离线识别与异常样本检查记录](docs/VALIDATION.md)。
 
 ## [v1.1.3](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3) · 单声道 CELT 300 修复

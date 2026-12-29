@@ -1,12 +1,22 @@
-# 构建与测试
+# KOOK 语音增强维护入口
 
-[返回首页](../README.md) · [使用指南](guide.md) · [验证记录](VALIDATION.md)
+[首页](../README.md) · [发布包与源码](VALIDATION.md#发布包与源码) · [源码目录](#目录与文件) · [构建](#构建) · [自测范围](#测试范围) · [交接](#维护交接)
+
+本机目录 `kook-voice-enhancer` 对应 `kkray983681062-bit/kook-voice-enhancer`。接手时在仓库根目录用 `git remote get-url origin` 核对归属，用 `git status -sb` 和 `git rev-parse HEAD` 确认分支、改动和提交。离线的 `origin/main` 只反映上次同步的位置。
+
+| 要维护的版本 | 源码位置与本机记录 |
+| --- | --- |
+| v1.1.3 稳定版 | 标签里的源码和测试都在 `native/`，稳定版校验清单留在 `dist/SHA256SUMS.txt`。 |
+| v1.1.4 试用版 | 修正版用 [`0ca22a5`](https://github.com/kkray983681062-bit/kook-voice-enhancer/tree/0ca22a5423f6d3af27e72f72888e473964f42b6a)。原标签仍指向首次试用包。修订说明留在 `build/release-version-host-1.1.4/RELEASE_NOTES.md`。 |
+| 日常开发 | `main` 在 `src/` 和 `tests/` 分开维护源码和测试，`native/` 保留资源与构建入口。本地编译结果写入 `native/build/`，发布附件按[校验记录](VALIDATION.md#发布包与源码)识别。 |
+
+`build/`、`native/build/` 和 `dist/` 由 Git 忽略。新检出可直接查[发布包与源码](VALIDATION.md#发布包与源码)，不需要找回本机留档。
 
 ## 构建
 
-在 Windows 上准备 LLVM-MinGW，并将其 `bin` 目录加入 `PATH`。
+只改文档时，运行 `git diff --check HEAD -- README.md CHANGELOG.md docs`，再按[目录与文件](#目录与文件)核对链接、构建输入和版本依据，无需编译。
 
-在仓库根目录打开 PowerShell。以下路径适用于整理后的 `main` 分支。
+构建和离线自测适用于整理后的 `main`。在 Windows 上准备 LLVM-MinGW，将其 `bin` 目录加入 `PATH`，从仓库根目录的 PowerShell 执行。
 
 ```powershell
 .\native\build.ps1
@@ -14,7 +24,7 @@
 .\native\build\limit-test.exe
 ```
 
-第一条命令生成 `native/build/KOOK-Voice-Enhancer.exe` 和测试程序。可加 `-Toolchain` 指定 LLVM-MinGW 的 `bin` 目录。后两条命令分别检查重连与曲线计算、助力等级与码率提示，无需运行 KOOK。
+第一条命令生成 `native/build/KOOK-Voice-Enhancer.exe` 和测试程序。可加 `-Toolchain` 指定 LLVM-MinGW 的 `bin` 目录。确认构建成功后，再分别运行两项无参数测试。每项执行后立即检查 `$LASTEXITCODE`，两项都返回 0 才算通过。无需启动 KOOK。
 
 ## 目录与文件
 
@@ -81,3 +91,9 @@ v1.1.4 试用版通过本机窗口读取 KOOK 界面当前所选服务器的等�
 | 频道实设码率 | [频道详情](https://developer.kookapp.cn/doc/http/channel)把 `voice_quality` 列为流畅、正常和高质量三个档位，未提供这些档位与精确 kbps 的对应关系。 |
 
 只知道等级时，界面显示[官方音质上限](guide.md#怎么选码率)。只有有效手填值时使用该值。请求超过参考值或两项均未知时，程序会先询问是否继续。本机编码曲线和独立编码器测试无法验证服务器转发或对端收听情况。
+
+## 维护交接
+
+- **改动与自测**　维护人记录基线提交、改动目录和两项离线测试结果或未运行原因。版本改动还要核对 [app.rc](../native/app.rc) 中的文件版本、产品版本及两项显示文本。
+- **待验证**　v1.1.4 的助力识别只在 KOOK 0.114.4.3490 前台选中 Lv0 时做过实机验证。其他等级、最小化和托盘仅做过模拟。按[试用与反馈](guide.md#试用与反馈)分别记录选中服务器与通话服务器是否一致、对方能否听见。尚无统一的静音阈值结论。
+- **发布记录**　发布人按实际上传的附件更新[更新日志](../CHANGELOG.md)和[验证记录](VALIDATION.md)。同一标签更换附件时保留前后两条记录，写明稳定版或试用版、源码提交、文件版本和附件校验值。

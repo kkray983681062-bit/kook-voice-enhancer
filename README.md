@@ -53,6 +53,6 @@
 
 KOOK `0.114.4.3490` 前台选中 Lv0 服务器时，5 次识别均正确。其他等级、最小化和托盘仅做离线模拟。`0.113.3` 和 `0.114.4` 的音频组件仅做离线适配检查，尚未验证对端收听效果。
 
-[验证记录](docs/VALIDATION.md) · [源码构建与测试](docs/development.md) · [全部版本](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases)
+[维护入口 · 源码、构建与自测](docs/development.md) · [发布包与源码](docs/VALIDATION.md#发布包与源码) · [验证记录](docs/VALIDATION.md) · [全部版本](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases)
 
 本工具通过本机 KOOK 进程调整当前连接，不修改安装文件，不录音或保存音频。个人项目，与 KOOK 官方无关联。

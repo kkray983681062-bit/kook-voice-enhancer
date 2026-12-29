@@ -1,14 +1,22 @@
 # 验证记录
 
-[返回首页](../README.md) · [使用指南](guide.md) · [构建与测试](development.md) · [更新日志](../CHANGELOG.md)
+[返回首页](../README.md) · [使用指南](guide.md) · [维护入口](development.md) · [更新日志](../CHANGELOG.md)
+
+## 发布包与源码
+
+三份发布记录的文件名都是 `KOOK-Voice-Enhancer.exe`。首次试用包的文件版本与稳定版相同，两个试用包的大小也相同。核对手里的文件时，以发布记录中的 SHA-256 区分。
+
+| 发布记录 | 对应源码 | Windows 文件版本 | EXE SHA-256 |
+| --- | --- | --- | --- |
+| [v1.1.3 稳定版](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.3) | [标签 `7cced0f`](https://github.com/kkray983681062-bit/kook-voice-enhancer/tree/7cced0f0732a4986d9b32959f0dd153eda6a79ff) | 1.1.3 | `c349f8d092427469586da471ebadec48e0154847ffef801f1c4f4684516b6a12` |
+| v1.1.4 首次试用包，已替换 | [标签 `39912e9`](https://github.com/kkray983681062-bit/kook-voice-enhancer/tree/39912e91560b3dbfc4f2bfefe88a83f7ec45e2c8) | 1.1.3 | `c29ab510ec2cb63898bb05c10d1bc7a012a7d3ce95ed204a7966c1d564a2fcaf` |
+| [v1.1.4 修正版试用包](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.4) | [修订提交 `0ca22a5`](https://github.com/kkray983681062-bit/kook-voice-enhancer/tree/0ca22a5423f6d3af27e72f72888e473964f42b6a) | 1.1.4 | `2a1cf9fa1e66ef19924ce7f5a8af45760c9540e5d4e55c5afa5b76e799510b63` |
+
+标签保留在首次试用包的提交上。要核对修正版，请用[修正版源码 ZIP](https://github.com/kkray983681062-bit/kook-voice-enhancer/archive/0ca22a5423f6d3af27e72f72888e473964f42b6a.zip)和[试用版校验清单](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/download/v1.1.4/SHA256SUMS.txt)。清单中另有诊断脚本，核对 EXE 时看对应文件名的一行。
 
 ## 2026-12-29 · [v1.1.4 试用版](https://github.com/kkray983681062-bit/kook-voice-enhancer/releases/tag/v1.1.4)
 
-Windows x64。v1.1.4 试用版 EXE 为 343,552 字节，文件版本和产品版本均为 `1.1.4`，两项数值版本均为 `1.1.4.0`。修订后 EXE 的 SHA-256 如下。
-
-```text
-2a1cf9fa1e66ef19924ce7f5a8af45760c9540e5d4e55c5afa5b76e799510b63
-```
+Windows x64。修正版试用包为 343,552 字节，文件版本和产品版本均为 `1.1.4`，两项数值版本均为 `1.1.4.0`。
 
 本次仅更新版本资源及相关长度字段。与原试用版逐字节比对，代码段、内嵌 DLL、图标和许可文本均一致。离线复测 `limit-test` 和 `component-test` 通过。下表保留原试用版的验证结果，本次未重复实机或音频测试。
 
